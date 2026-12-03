@@ -47,6 +47,11 @@
         "typescript": "~6.0.3"
     },
     "overrides": {
-        "dompurify": "^3.4.16"
+        "dompurify": "^3.4.16",
+        "vite": "~8.3.3",
+        "fast-uri": "^3.1.9",
+        "zod": "^4.6.6",
+        "@modelcontextprotocol/server": "^2.2.1",
+        "launch-editor": "^2.14.2"
     }
 }

@@ -21,7 +21,7 @@ on:
             - "v*"
 
 env:
-    MEASUREMENT_ENGINE_VERSION: v2.5.4
+    MEASUREMENT_ENGINE_VERSION: v2.6.0
 
 jobs:
     app-store:

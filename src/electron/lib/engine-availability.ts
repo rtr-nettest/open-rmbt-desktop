@@ -63,15 +63,28 @@ function javaRunnable(): boolean {
     )
 }
 
+// Build-time engine inclusion flags (INCLUDE_*_ENGINE, see example.env).
+// They decide which engines are shipped and offered. The C and Java engines are
+// kept fully working in code but are no longer bundled by default — set their
+// flag to "true" to bring them back. Rust is included unless explicitly turned
+// off (INCLUDE_RUST_ENGINE=false ships no native engine, so the app runs the
+// JavaScript engine). dotenv-webpack inlines these at build time; the defaults
+// below also hold when a flag is absent. The JavaScript ("node") engine is not
+// gated — it is always present as the universal fallback and default.
+const includeRust = process.env.INCLUDE_RUST_ENGINE !== "false"
+const includeC = process.env.INCLUDE_C_ENGINE === "true"
+const includeJava = process.env.INCLUDE_JAVA_ENGINE === "true"
+
 let cache: string[] | undefined
 
 /**
  * Engine ids selectable on this platform, in preference order. The JavaScript
- * ("node") engine is always available; native engines ("rust", "c") and the
- * bundled Java engine ("java") only when their binary/app-image is bundled and
- * runnable here (e.g. the C client has no Windows build; the Java app-image is
- * published only for macOS/arm64, Windows/x64 and Linux/x64). Memoized —
- * bundled binaries don't change at runtime.
+ * ("node") engine is always available; the native engines ("rust", "c") and the
+ * bundled Java engine ("java") only when (a) their INCLUDE_*_ENGINE flag is set
+ * and (b) their binary/app-image is bundled and runnable here (e.g. the C client
+ * has no Windows build; the Java app-image is published only for macOS/arm64,
+ * Windows/x64 and Linux/x64). Memoized — bundled binaries don't change at
+ * runtime.
  */
 export function availableEngines(): string[] {
     if (cache) return cache
@@ -80,12 +93,14 @@ export function availableEngines(): string[] {
     // (which also calls this) has been constructed yet.
     Logger.init()
     const engines: string[] = []
-    if (nativeRunnable("Rust", NATIVE_DIRS.rust)) engines.push("rust")
-    if (nativeRunnable("C", NATIVE_DIRS.c)) engines.push("c")
-    if (javaRunnable()) engines.push("java")
+    if (includeRust && nativeRunnable("Rust", NATIVE_DIRS.rust))
+        engines.push("rust")
+    if (includeC && nativeRunnable("C", NATIVE_DIRS.c)) engines.push("c")
+    if (includeJava && javaRunnable()) engines.push("java")
     engines.push("node")
     Logger.I.info(
-        `[engine-availability] selectable engines: ${engines.join(", ")}`,
+        `[engine-availability] selectable engines: ${engines.join(", ")} ` +
+            `(include rust=${includeRust} c=${includeC} java=${includeJava})`,
     )
     cache = engines
     return engines

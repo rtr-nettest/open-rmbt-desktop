@@ -185,10 +185,32 @@ async function fetchEngine(name) {
     console.log(`Installed ${name} client ${what} (${VERSION}) -> ${destDir}`)
 }
 
+// Default engine set (when no engines are passed on the command line): the ones
+// enabled via INCLUDE_*_ENGINE (see example.env). Rust unless disabled; C and
+// Java only when explicitly turned on. Passing engine names as args overrides
+// this, so a developer can still fetch C/Java on demand regardless of the flags.
+function flagOn(val, defaultOn) {
+    return val === undefined || val === ""
+        ? defaultOn
+        : /^(true|1|yes)$/i.test(val)
+}
+
+function enabledEngines() {
+    const list = []
+    if (flagOn(process.env.INCLUDE_RUST_ENGINE, true)) list.push("rust")
+    if (flagOn(process.env.INCLUDE_C_ENGINE, false)) list.push("c")
+    if (flagOn(process.env.INCLUDE_JAVA_ENGINE, false)) list.push("java")
+    return list.length ? list : ["rust"]
+}
+
 async function main() {
-    // Engines from argv (e.g. "rust java"), defaulting to rust.
+    // Load .env so the INCLUDE_*_ENGINE flags apply for local dev (optional).
+    try {
+        require("dotenv").config()
+    } catch {}
+    // Engines from argv (e.g. "rust java") override the flag-derived default.
     const requested = process.argv.slice(2).filter(Boolean)
-    const engines = requested.length ? requested : ["rust"]
+    const engines = requested.length ? requested : enabledEngines()
     for (const name of engines) {
         await fetchEngine(name)
     }

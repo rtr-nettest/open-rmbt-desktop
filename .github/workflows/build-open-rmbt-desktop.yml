@@ -6,8 +6,16 @@ on:
 # Version of the bundled measurement engines — the Rust, C and Java clients all
 # come from this single open-rmbt-client-cli release, downloaded per-platform
 # via the public release URLs.
+#
+# Engine inclusion (see example.env). Only Rust ships by default; the C and Java
+# download steps below are guarded by these flags and are skipped unless flipped
+# to 'true'. These also reach the webpack build (which copies only the included
+# clients into dist/). The JavaScript engine is always built in as the fallback.
 env:
-    MEASUREMENT_ENGINE_VERSION: v2.5.4
+    MEASUREMENT_ENGINE_VERSION: v2.6.0
+    INCLUDE_RUST_ENGINE: "true"
+    INCLUDE_C_ENGINE: "false"
+    INCLUDE_JAVA_ENGINE: "false"
 
 jobs:
     test:
@@ -53,12 +61,14 @@ jobs:
                   unzip -o rust-client.zip -d src/measurement/rust_client
                   chmod +x src/measurement/rust_client/rmbt-client
             - name: Download C measurement client (linux-x64)
+              if: ${{ env.INCLUDE_C_ENGINE == 'true' }}
               run: |
                   mkdir -p src/measurement/c_client
                   curl -fsSL -o c-client.zip "https://github.com/rtr-nettest/open-rmbt-client-cli/releases/download/${MEASUREMENT_ENGINE_VERSION}/rmbt-client-c-linux-x64.zip"
                   unzip -o c-client.zip -d src/measurement/c_client
                   chmod +x src/measurement/c_client/rmbt-client
             - name: Download Java measurement client (linux-x64, bundled JRE)
+              if: ${{ env.INCLUDE_JAVA_ENGINE == 'true' }}
               run: |
                   mkdir -p src/measurement/java_client
                   curl -fsSL -o java-client.zip "https://github.com/rtr-nettest/open-rmbt-client-cli/releases/download/${MEASUREMENT_ENGINE_VERSION}/rmbt-client-java-linux-x64.zip"
@@ -128,6 +138,7 @@ jobs:
                   unzip -o rust-client.zip -d src/measurement/rust_client
                   chmod +x src/measurement/rust_client/rmbt-client
             - name: Download Java measurement client (macos-arm64, bundled JRE)
+              if: ${{ env.INCLUDE_JAVA_ENGINE == 'true' }}
               run: |
                   mkdir -p src/measurement/java_client
                   curl -fsSL -o java-client.zip "https://github.com/rtr-nettest/open-rmbt-client-cli/releases/download/${MEASUREMENT_ENGINE_VERSION}/rmbt-client-java-macos-arm64.zip"
@@ -181,6 +192,7 @@ jobs:
                       if (Test-Path $src) { Copy-Item $src src/measurement/rust_client/ -Force }
                   }
             - name: Download Java measurement client (windows-x64, bundled JRE)
+              if: ${{ env.INCLUDE_JAVA_ENGINE == 'true' }}
               shell: pwsh
               run: |
                   New-Item -ItemType Directory -Force src/measurement/java_client | Out-Null
@@ -226,6 +238,7 @@ jobs:
                   Invoke-WebRequest -Uri "https://github.com/rtr-nettest/open-rmbt-client-cli/releases/download/$env:MEASUREMENT_ENGINE_VERSION/rmbt-client-rust-windows-arm64.zip" -OutFile rust-client.zip
                   Expand-Archive -Path rust-client.zip -DestinationPath src/measurement/rust_client -Force
             - name: Download Java measurement client (windows-arm64, bundled JRE)
+              if: ${{ env.INCLUDE_JAVA_ENGINE == 'true' }}
               shell: pwsh
               run: |
                   New-Item -ItemType Directory -Force src/measurement/java_client | Out-Null

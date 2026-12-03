@@ -80,11 +80,18 @@ export class SettingsScreenComponent
                     title: t["Open source"],
                     component: SettingsRepoLinkComponent,
                 },
-                {
+            ]
+            // Measurement engine picker: hidden once Rust (the default) is
+            // selected, so normal users have no engine toggle. Shown only while a
+            // non-Rust engine is active — e.g. a legacy JavaScript selection — so
+            // that user can reset it to Rust. Once Rust is chosen, env$ updates
+            // and this row disappears on the next render.
+            if (env?.MEASUREMENT_ENGINE && env.MEASUREMENT_ENGINE !== "rust") {
+                content.push({
                     title: t["Measurement engine"],
                     component: SettingsEngineComponent,
-                },
-            ]
+                })
+            }
             if (settings?.ipInfo?.publicV4) {
                 content.push({
                     title: t["IPv4 only"],

@@ -16,9 +16,14 @@ import { MainStore } from "src/app/store/main.store"
 export class SettingsEngineComponent implements IDynamicComponent {
     @Input() parameters?: IDynamicComponentParameters
 
-    // All engines the app knows about, in display order. Only those actually
-    // available on the running platform (env.AVAILABLE_ENGINES, provided by the
-    // main process) are shown; add "java" here once it ships.
+    // Engines the app knows about, in display order. Only those available on the
+    // running platform (env.AVAILABLE_ENGINES, provided by the main process) are
+    // shown. The whole picker is hidden once Rust is selected (see
+    // settings-screen), so normal users have no engine toggle. It appears only
+    // while a non-Rust engine is active — e.g. a legacy JavaScript selection — so
+    // the user can switch (back) to Rust; JavaScript is therefore listed here so
+    // that user sees their current selection. C and Java appear only when bundled
+    // (INCLUDE_C_ENGINE / INCLUDE_JAVA_ENGINE).
     private allEngines = [
         { id: "rust", name: "Rust (native)" },
         { id: "c", name: "C (native)" },

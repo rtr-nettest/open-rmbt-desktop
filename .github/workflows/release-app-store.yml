@@ -97,5 +97,17 @@ jobs:
               run: |
                   PKG=$(ls out/make/pkg/arm64/*-arm64.pkg | grep -v unsigned | head -1)
                   echo "Uploading: $PKG"
-                  xcrun altool --validate-app -t macos -f "$PKG" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
-                  xcrun altool --upload-app   -t macos -f "$PKG" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+                  # With App Store Connect API-key auth (--apiKey/--apiIssuer),
+                  # altool can no longer resolve the app's Apple ID from the
+                  # bundle ID — it fails with "Cannot determine the Apple ID from
+                  # Bundle ID '…' and platform 'MAC_OS'. (19)". The app's numeric
+                  # Apple ID (ADAM ID) must be passed explicitly. Find it in
+                  # App Store Connect → the app → App Information → General →
+                  # "Apple ID", and set ASC_APP_APPLE_ID in private/apple/apple.env
+                  # (it is loaded & masked alongside ASC_KEY_ID/ASC_ISSUER_ID).
+                  if [ -z "$ASC_APP_APPLE_ID" ]; then
+                      echo "ERROR: ASC_APP_APPLE_ID is not set — altool needs the app's numeric Apple ID (ADAM ID) with API-key auth." >&2
+                      exit 1
+                  fi
+                  xcrun altool --validate-app -t macos -f "$PKG" --apple-id "$ASC_APP_APPLE_ID" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+                  xcrun altool --upload-app   -t macos -f "$PKG" --apple-id "$ASC_APP_APPLE_ID" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"

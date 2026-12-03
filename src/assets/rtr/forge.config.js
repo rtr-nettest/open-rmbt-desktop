@@ -322,6 +322,17 @@ module.exports = {
                               maintainer: "RTR-GmbH",
                               homepage: packJson.repository,
                               productName: "RMBT Desktop",
+                              // rpm 4.20+ runs %install from BUILD/<name>-<ver>-build/
+                              // instead of BUILD/, so the stock electron-installer-redhat
+                              // spec's relative `cp usr/*` fails with
+                              // "cp: cannot stat 'usr/*'". This template is a verbatim
+                              // copy of that spec with the one install line changed to copy
+                              // from the absolute, rpm-version-stable %{_topdir}/BUILD/usr/*.
+                              // Drop it once electron-installer-redhat ships a 4.20-safe spec.
+                              specTemplate: path.join(
+                                  process.env.ASSETS_FOLDER,
+                                  "rpm-spec.ejs"
+                              ),
                           },
                       },
                   },

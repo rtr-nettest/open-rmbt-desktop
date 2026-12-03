@@ -91,7 +91,7 @@
         "@malept/electron-installer-flatpak": "^0.11.4"
     },
     "overrides": {
-        "tar": "^7.5.22",
+        "tar": "^8.1.0",
         "tmp": "^0.2.7",
         "serialize-javascript": "^7.1.2",
         "uuid": "^11.1.1",
@@ -100,7 +100,15 @@
         "handlebars": "^4.7.10",
         "shell-quote": "^1.11.0",
         "argparse": "^2.0.1",
-        "body-parser": "^2.4.0"
+        "body-parser": "^2.4.0",
+        "cross-spawn": "^7.1.0",
+        "follow-redirects": "^1.16.3",
+        "ws": "^8.23.1",
+        "http-proxy-middleware": "^4.2.2",
+        "minimatch@>=7 <11.0.8": "^11.0.10",
+        "glob@>=9 <14.0.6": "^14.0.6",
+        "terser": "^5.51.4",
+        "joi": "^18.3.2"
     },
     "gitInfo": {}
 }
